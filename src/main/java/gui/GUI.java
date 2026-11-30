@@ -41,9 +41,8 @@ import java.time.format.ResolverStyle;
 import java.util.List;
 import java.util.Random;
 
-/**
- *pantalla de login y de singup.
- *abre el menú de cada rol
+/**login  screen and singup screen.
+ *opens the menu of each role
  */
 public class GUI {
     public static void main(String[] args) {
@@ -58,7 +57,6 @@ public class GUI {
         private PatientGUI patientMn;
         private DoctorGUI doctorMn;
 
-        // Campos de login
         private TextField emailField;
         private PasswordField passwordField;
         private Label emailError;
@@ -94,7 +92,7 @@ public class GUI {
             stage.show();
         }
 
-        /** Cambia lo que se ve en la ventana por otra pantalla */
+        /*changes screen*/
         void setScreen(Parent root) {
             if (scene == null) {
                 scene = new Scene(root, 1100, 700);
@@ -146,7 +144,7 @@ public class GUI {
             showNextToBrand(form);
         }
 
-        /**abre el menú del rol. */
+        /**opens role menus*/
         private void handleLogin() {
             String email = emailField.getText().trim();
             String password = passwordField.getText();
@@ -163,9 +161,6 @@ public class GUI {
                 return;
             }
 
-            // LOGIN contra el servidor: es el único que tiene la base de datos.
-            // El rol no se sabe hasta que contesta, así que se entra con una conexión de paciente
-            // y, si resulta ser un médico, se cambia a una conexión de médico.
             PatientClient patientClient = null;
             User user;
             try {
@@ -189,7 +184,7 @@ public class GUI {
             if (role == Role.PATIENT) {
                 patientMn = new PatientGUI(user, this, patientClient);
             } else if (role == Role.DOCTOR) {
-                close(patientClient);   // esta conexión ya no hace falta
+                close(patientClient);
                 openDoctor(email, password);
             } else {
                 close(patientClient);
@@ -197,7 +192,7 @@ public class GUI {
             }
         }
 
-        /** Abre la conexión de médico, hace LOGIN y abre su menú. */
+        /**oppens doctor menu*/
         private void openDoctor(String email, String password) {
             DoctorClient doctorClient = null;
             try {
@@ -216,7 +211,7 @@ public class GUI {
             }
         }
 
-
+/**shows the sign up screen*/
         private void showSignUp() {
             Label title = new Label("Create your account");
             GUI.title(title, 30);
@@ -304,7 +299,7 @@ public class GUI {
             loadDoctors();
         }
 
-        /** Pide al servidor GET_DOCTORS. */
+        /** GET_DOCTORS from server. */
         private void loadDoctors() {
             PatientClient client = null;
             try {
@@ -323,7 +318,7 @@ public class GUI {
             }
         }
 
-        /** Cierra una conexión*/
+        /**closes the conexion*/
         private void close(PatientClient client) {
             if (client == null) {
                 return;
@@ -335,7 +330,7 @@ public class GUI {
             }
         }
 
-        /** Dos campos en la misma fila */
+        /** two fields in same row */
         private HBox twoColumns(VBox left, VBox right) {
             HBox.setHgrow(left, Priority.ALWAYS);
             HBox.setHgrow(right, Priority.ALWAYS);
@@ -344,7 +339,7 @@ public class GUI {
             return new HBox(12, left, right);
         }
 
-        /** Etiqueta + fecha + error  */
+        /** tag + date + error  */
         private VBox controlBox(String labelText, Control control, Label error) {
             Label label = new Label(labelText);
             GUI.fieldLabel(label);
@@ -356,7 +351,7 @@ public class GUI {
             return box;
         }
 
-        /** Crea la cuenta y REGISTER_PATIENT */
+        /** creates teh account and REGISTER_PATIENT */
         private void handleSignUp() {
             String email = newEmailField.getText().trim();
             String password = newPasswordField.getText();
@@ -437,7 +432,7 @@ public class GUI {
         }
 
 
-        /**  formulario y el panel  */
+        /**  pannel and questionaire  */
         private void showNextToBrand(VBox form) {
             if (form.getMaxWidth() <= 0 || form.getMaxWidth() == Double.MAX_VALUE) {
                 form.setMaxWidth(360);
@@ -460,7 +455,7 @@ public class GUI {
             setScreen(root);
         }
 
-        /** LOGO y ECG animado. */
+        /** LOGO and ECG animated. */
         private VBox makeBrandPanel() {
             Label brandName = new Label("CardioCare");
             GUI.text(brandName, 22, true, Color.WHITE);
@@ -488,7 +483,7 @@ public class GUI {
             return brandPanel;
         }
 
-        /** Etiqueta + campo + error*/
+        /** tag + campo + error*/
         private VBox fieldBox(String labelText, TextField field, Label error) {
             Label label = new Label(labelText);
             GUI.fieldLabel(label);
@@ -502,7 +497,7 @@ public class GUI {
             return new VBox(6, label, field, error);
         }
 
-        /** Texto rojo de error . */
+        /** red error text. */
         private Label makeErrorLabel() {
             Label error = new Label();
             GUI.fieldError(error);
@@ -510,7 +505,7 @@ public class GUI {
             return error;
         }
 
-        /** Mensaje bajo el botón. */
+        /** message label */
         private Label makeMessageLabel() {
             Label message = new Label();
             GUI.status(message);
@@ -518,7 +513,7 @@ public class GUI {
             return message;
         }
 
-        /** controla el email */
+        /** checks the email */
         private boolean checkEmail(String email, TextField field, Label error) {
             if (email.isEmpty()) {
                 showError(field, error, "Enter your email.");
@@ -531,7 +526,7 @@ public class GUI {
             return true;
         }
 
-        /** enseña error debajo. */
+        /** shows error below */
         private void showError(TextField field, Label error, String text) {
             GUI.setInvalid(field, true);
             error.setText(text);
@@ -543,33 +538,33 @@ public class GUI {
             show(message, true);
         }
 
-        /** Mensaje en la pantalla de login (p. ej. "conexión perdida"). Llamar después de showLogin(). */
+        /**messsge in login pane */
         public void showMessage(String text) {
             showMessage(loginMessage, text);
         }
 
-        /** Muestra u oculta algo sin dejar un hueco vacío. */
+        /**shows or hides something */
         private void show(Region node, boolean visible) {
             node.setVisible(visible);
             node.setManaged(visible);
         }
     }
 
-    public static final Color INDIGO       = Color.web("#4A44B5");  // botones principales
-    public static final Color INDIGO_DARK  = Color.web("#3A3592");  // botón principal con el ratón encima
-    public static final Color LILA         = Color.web("#AFB1F1");  // botones secundarios
-    public static final Color LILA_DARK    = Color.web("#A1A3DE");  // botón secundario con el ratón encima
-    public static final Color LAVANDA      = Color.web("#E4E4FB");  // fondo de campos y mensajes
-    public static final Color CIAN         = Color.web("#8FD3EA");  // línea del ECG sobre fondo oscuro
-    public static final Color AZUL_NOCHE   = Color.web("#2B2D5B");  // texto principal
-    public static final Color TEXTO_SUAVE  = Color.web("#5B5D84");  // texto secundario
-    public static final Color CORAL        = Color.web("#E8566C");  // logo
-    public static final Color CORAL_TEXTO  = Color.web("#B83246");  // errores
-    public static final Color FONDO        = Color.web("#F1F1F8");  // fondo de las pantallas con tarjetas
-    public static final Color GRIS_OFFLINE = Color.web("#9A9CC0");  // punto de "sin conexión"
+    public static final Color INDIGO       = Color.web("#4A44B5");
+    public static final Color INDIGO_DARK  = Color.web("#3A3592");
+    public static final Color LILA         = Color.web("#AFB1F1");
+    public static final Color LILA_DARK    = Color.web("#A1A3DE");
+    public static final Color LAVANDA      = Color.web("#E4E4FB");
+    public static final Color CIAN         = Color.web("#8FD3EA");
+    public static final Color AZUL_NOCHE   = Color.web("#2B2D5B");
+    public static final Color TEXTO_SUAVE  = Color.web("#5B5D84");
+    public static final Color CORAL        = Color.web("#E8566C");
+    public static final Color CORAL_TEXTO  = Color.web("#B83246");
+    public static final Color FONDO        = Color.web("#F1F1F8");
+    public static final Color GRIS_OFFLINE = Color.web("#9A9CC0");
 
 
-    /** Tamaño,color de texto*/
+    /** height and text color */
     public static void text(Labeled node, double size, boolean bold, Color color) {
         if (bold) {
             node.setFont(Font.font("System", FontWeight.BOLD, size));
@@ -579,7 +574,7 @@ public class GUI {
         node.setTextFill(color);
     }
 
-    /** Título en negrita*/
+
     public static void title(Label label, double size) {
         text(label, size, true, AZUL_NOCHE);
     }
@@ -588,23 +583,23 @@ public class GUI {
         text(label, 14, false, TEXTO_SUAVE);
     }
 
-    /** Texto gris pequeño. */
+
     public static void muted(Label label) {
         text(label, 13, false, TEXTO_SUAVE);
     }
 
-    /** Nombre de un campo */
+
     public static void fieldLabel(Label label) {
         text(label, 13, true, AZUL_NOCHE);
     }
 
-    /** Texto rojo de error debajo de un campo. */
+
     public static void fieldError(Label label) {
         text(label, 12, false, CORAL_TEXTO);
         label.setWrapText(true);
     }
 
-    /** Caja  con un mensaje */
+
     public static void status(Label label) {
         text(label, 13, false, AZUL_NOCHE);
         background(label, LAVANDA, 10);
@@ -613,7 +608,7 @@ public class GUI {
         label.setMaxWidth(Double.MAX_VALUE);
     }
 
-    /** Pastilla pequeña */
+
     public static void chip(Label label) {
         text(label, 12, false, TEXTO_SUAVE);
         background(label, LAVANDA, 20);
@@ -621,12 +616,12 @@ public class GUI {
     }
 
 
-    /** Color de fondo */
+
     public static void background(Region region, Paint color, double radius) {
         region.setBackground(new Background(new BackgroundFill(color, new CornerRadii(radius), Insets.EMPTY)));
     }
 
-    /** Mitad izquierda del login fondo */
+
     public static void brandPanel(Region region) {
         LinearGradient gradient = new LinearGradient(0, 0, 1, 1, true, CycleMethod.NO_CYCLE,
                 new Stop(0, INDIGO), new Stop(1, Color.web("#2F2A86")));
@@ -634,13 +629,13 @@ public class GUI {
         region.setPadding(new Insets(48, 56, 40, 56));
     }
 
-    /**  fondo blanco. */
+
     public static void formPanel(Region region) {
         background(region, Color.WHITE, 0);
         region.setPadding(new Insets(40));
     }
 
-    /** Tarjeta blanca redondeada. */
+
     public static void card(Region region) {
         background(region, Color.WHITE, 22);
         region.setPadding(new Insets(20, 22, 20, 22));
@@ -648,7 +643,7 @@ public class GUI {
 
 
 
-    /** Campo de texto . */
+
     public static void input(TextField field) {
         background(field, LAVANDA, 10);
         field.setFont(Font.font("System", 14));
@@ -657,7 +652,7 @@ public class GUI {
         field.setPadding(new Insets(0, 12, 0, 12));
     }
 
-    /** Desplegable o selector de fecha con el mismo aspecto que los campos de texto. */
+    /** date dropdown */
     public static void selectInput(ComboBoxBase<?> control) {
         background(control, LAVANDA, 10);
         control.setPrefHeight(46);
@@ -666,20 +661,18 @@ public class GUI {
         if (control instanceof DatePicker) {
             DatePicker picker = (DatePicker) control;
             background(picker.getEditor(), Color.TRANSPARENT, 10);
-            // Las fechas siempre se ven y se escriben como 03/05/1990
             picker.setConverter(new LocalDateStringConverter(DATE_FORMAT, DATE_FORMAT));
         }
     }
 
-    /** Formato de las fechas: día/mes/año. Acepta 03/05/1990 y 3/5/1990. STRICT rechaza fechas que no existen, como 31/02. */
+    /** date formatter */
     public static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("d/M/uuuu").withResolverStyle(ResolverStyle.STRICT);
 
     /**
-     * Lee la fecha de un DatePicker. Lee el texto escrito, porque si la fecha se escribe
-     * a mano y no se pulsa Enter, getValue() devuelve null.
-     * @return la fecha, o null si el campo está vacío
-     * @throws DateTimeParseException si lo escrito no es una fecha válida
+     *reads from DatePicker.
+     * @return date
+     * @throws DateTimeParseException if not valid
      */
     public static LocalDate readDate(DatePicker picker) {
         String text = picker.getEditor().getText().trim();
@@ -689,7 +682,7 @@ public class GUI {
         return LocalDate.parse(text, DATE_FORMAT);
     }
 
-    /** Borde rojo si el campo tiene un error*/
+    /** red border of error*/
     public static void setInvalid(TextField field, boolean invalid) {
         if (invalid) {
             field.setBorder(new Border(new BorderStroke(CORAL_TEXTO, BorderStrokeStyle.SOLID,
@@ -699,7 +692,7 @@ public class GUI {
         }
     }
 
-    /** Botón principal */
+
     public static void primaryButton(Button button) {
         text(button, 15, true, Color.WHITE);
         button.setPrefHeight(46);
@@ -707,13 +700,13 @@ public class GUI {
         colorButton(button, INDIGO, INDIGO_DARK);
     }
 
-    /** Botón secundario*/
+
     public static void secondaryButton(Button button) {
         text(button, 13, true, AZUL_NOCHE);
         colorButton(button, LILA, LILA_DARK);
     }
 
-    /** lo oscurece al pasar el ratón por encima. */
+
     private static void colorButton(Button button, Color normal, Color hover) {
         background(button, normal, 10);
         button.setCursor(Cursor.HAND);
@@ -721,7 +714,7 @@ public class GUI {
         button.setOnMouseExited(e -> background(button, normal, 10));
     }
 
-    /** Enlace índigo, subrayado al pasar el ratón por encima. */
+
     public static void link(Hyperlink link) {
         text(link, 13, true, INDIGO);
         link.setPadding(Insets.EMPTY);
@@ -745,18 +738,18 @@ public class GUI {
 
 
 
-    /** ECG para el panel*/
+    /** ECG for the pannel*/
     public static Pane ecgTrace(double width, double height) {
         return ecgTrace(width, height, Color.rgb(255, 255, 255, 0.06), Color.rgb(255, 255, 255, 0.07), CIAN);
     }
 
-    /** ECG dentro de una tarjeta blanca*/
+
     public static Pane ecgTraceOnCard(double width, double height) {
         return ecgTrace(width, height, LAVANDA, Color.rgb(74, 68, 181, 0.08), INDIGO);
     }
 
     /**
-     * Dibuja un ECG en bulce
+     * draws ecg on repeat
      */
     private static Pane ecgTrace(double width, double height, Color boxColor, Color gridColor, Color lineColor) {
         Pane pane = new Pane();
@@ -765,7 +758,6 @@ public class GUI {
         pane.setMaxSize(width, height);
         background(pane, boxColor, 14);
 
-        // Cuadrícula, como el papel del ECG
         for (double x = 20; x < width; x += 20) {
             Line line = new Line(x, 0, x, height);
             line.setStroke(gridColor);
@@ -777,10 +769,9 @@ public class GUI {
             pane.getChildren().add(line);
         }
 
-        // La línea del ECG
-        double base = height * 0.62;                                    // altura de la línea base
-        double[] gaps = {74, 108, 82, 126, 66, 99, 88, 117, 71, 104};   // distancia entre latidos
-        Random random = new Random(7);                                  // misma semilla: siempre igual
+        double base = height * 0.62;
+        double[] gaps = {74, 108, 82, 126, 66, 99, 88, 117, 71, 104};
+        Random random = new Random(7);
 
         Path ecg = new Path();
         ecg.getElements().add(new MoveTo(0, base));
@@ -796,7 +787,6 @@ public class GUI {
             ecg.getElements().add(new LineTo(x + 38, base - 12));
             ecg.getElements().add(new LineTo(x + 56, base));
 
-            // Hasta el siguiente latido
             double next = x + gaps[beat % gaps.length];
             for (double t = x + 60; t < next; t += 4) {
                 ecg.getElements().add(new LineTo(t, base + (random.nextDouble() - 0.5) * 6));

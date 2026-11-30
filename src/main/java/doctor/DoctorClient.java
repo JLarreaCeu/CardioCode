@@ -14,7 +14,7 @@ public class DoctorClient implements Pings {
     private final Socket socket;
     private User loggedUser;
 
-    /** Se conecta al servidor.*/
+    /** connects to the server*/
     public DoctorClient(String host) throws IOException {
         socket = new Socket(host, PORT);
         con = new SocketConnection(socket);
@@ -25,7 +25,7 @@ public class DoctorClient implements Pings {
     }
 
     /**
-     * Error que manda el servidor
+     *server exception, usually returned by the server when a command fails.
      */
     public static class ServerException extends Exception {
         public ServerException(String message) {
@@ -37,7 +37,7 @@ public class DoctorClient implements Pings {
         return loggedUser;
     }
 
-    /** LOGIN:¡ OK + User*/
+    /** LOGIN:OK + User*/
     public synchronized User login(String email, String password) throws IOException, ServerException {
         con.sendCommand(Commands.LOGIN);
         con.sendObject(email);
@@ -87,7 +87,7 @@ public class DoctorClient implements Pings {
         return (Patient) receive();
     }
 
-    /** GET_RECORDING_DATA valores del BITalino 0-1023*/
+    /** GET_RECORDING_DATA BITalino values 0-1023*/
     public synchronized int[][] getRecordingData(Integer recordingId) throws IOException, ServerException {
         con.sendCommand(Commands.GET_RECORDING_DATA);
         con.sendObject(recordingId);
@@ -99,7 +99,10 @@ public class DoctorClient implements Pings {
         con.sendCommand(Commands.LOGOUT);
         con.close();
     }
-
+    /**
+     * Sends a PING command to the server to verify
+     *  If an I/O error occurs, an unexpected command is received
+     *  @throws IOException if an I/O error occurs, the server returns an unexpected */
     @Override
     public synchronized void ping() throws IOException {
         try {
@@ -117,7 +120,7 @@ public class DoctorClient implements Pings {
         }
     }
 
-    /** Lee OK, o ERROR . */
+    /** Reads OK, or ERROR . */
     private void expectConfirmation() throws IOException, ServerException {
         Object answer = receive();
         if (answer == Commands.OK) {

@@ -40,8 +40,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Menú del médico
- * Pantallas: menú, lista de pacientes y info
+ * Doctor Menu
+ *menu, patient list and their info of reports
  */
 public class DoctorGUI {
 
@@ -68,12 +68,12 @@ public class DoctorGUI {
         }
         pingThread = new PingThread(doctorClient, mainFrame);
         Thread t = new Thread(pingThread);
-        t.setDaemon(true);//para que no impida el cierre de la app
+        t.setDaemon(true);//doesn't stp app frm closing
         t.start();
     }
 
 
-    /** cuenta de este usuario */
+    /** doctor account */
     private void loadDoctor() {
         try {
             for (Doctor d : doctorClient.getDoctors()) {
@@ -85,7 +85,7 @@ public class DoctorGUI {
         }}
 
     /**
-     * GET_PATIENTS: rellena la lista de pacientes.
+     * GET_PATIENTS: fills list of aptients assigned to doctor
      */
     private String loadPatients() {
         try {
@@ -154,7 +154,7 @@ public class DoctorGUI {
     }
 
 
-    /** Lista de los pacientes  */
+    /** patient list  */
     private void showPatients() {
         Hyperlink backLink = new Hyperlink("← Back to menu");
         GUI.link(backLink);
@@ -187,7 +187,7 @@ public class DoctorGUI {
         mainFrame.setScreen(scrollPage(new VBox(20, backLink, titleBox, list)));
     }
 
-    /**Fila de un paciente */
+    /** patient row filled in Hbox*/
     private HBox patientRow(Patient patient) {
         Label nameLabel = new Label(fullName(patient));
         GUI.text(nameLabel, 16, true, GUI.AZUL_NOCHE);
@@ -223,8 +223,7 @@ public class DoctorGUI {
 
 
     /**
-     * aciente: GET_PATIENT_HISTORY
-     * @param notice mensaje para enseñar
+     *  GET_PATIENT_HISTORY
      */
     private void showPatientHistory(Integer patientId, String notice) {
         Hyperlink backLink = new Hyperlink("← Back to my patients");
@@ -301,15 +300,15 @@ public class DoctorGUI {
         mainFrame.setScreen(scrollPage(new VBox(20, backLink, titleBox, personalCard, reportsBox, recordingsBox)));
     }
 
-    /** Botón que abre la gráfica de una grabación */
+    /** button that opens the grafic of ecg */
     private Button viewEcgButton(Recording recording, Integer patientId) {
-        Button button = new Button("View ECG");
+        Button button = new Button("View Recording");
         GUI.secondaryButton(button);
         button.setOnAction(e -> showRecording(recording, patientId));
         return button;
     }
 
-    /** Tarjeta de un informe con el comentario  */
+    /** Card with sympotom report and note  */
     private VBox reportCard(SymptomReport report, Integer patientId, List<Recording> recordings) {
         String doctorText = report.getDoctorComment();
         boolean reviewed = doctorText != null && !doctorText.isBlank();
@@ -436,17 +435,15 @@ public class DoctorGUI {
 
         Label title = new Label("ECG and EMG recording");
         GUI.title(title, 28);
-        // Cuanto dura
+        // how long it lastas in seconds
         int seconds = ecg.length / recording.getSamplingRate();
         Label secondsLabel = new Label(seconds + " seconds");
         GUI.muted(secondsLabel);
-
-        // Datos de la grabación: frecuencia, canales y unidades
         Label infoLabel = new Label(recording.getSamplingRate() + " Hz   ·   Channels: "
                 + recording.getChannel() + "   ·   Units: ADC (0-1023)");
         GUI.muted(infoLabel);
 
-        // Escala de la gráfica en mV: de 0 ADC (abajo) a 1023 ADC (arriba)
+        // grafic scale mV:  0 - 1023
         Label ecgLabel = new Label("ECG (" + BitalinoRecorder.ECG_CHANNEL_NAME + ")   ·   scale: "
                 + String.format(Locale.ENGLISH, "%.2f to %.2f mV",
                         BitalinoRecorder.ecgToMillivolts(0), BitalinoRecorder.ecgToMillivolts(1023)));
@@ -468,7 +465,7 @@ public class DoctorGUI {
         content.setMaxWidth(1724);
         mainFrame.setScreen(page);}
 
-    /** Dibuja una señal */
+    /** draws a signal */
     private void drawSignal(Canvas canvas, int[] samples) {
             GraphicsContext g = canvas.getGraphicsContext2D();
         double width = canvas.getWidth();
@@ -478,7 +475,7 @@ public class DoctorGUI {
         g.setStroke(GUI.AZUL_NOCHE);
         g.setLineWidth(1);
         for (int i = 1; i < samples.length; i++) {
-            double x1 = (i - 1) * width / samples.length; //pixeles ppor muestra y donde quedan segun i
+            double x1 = (i - 1) * width / samples.length; //pixeles for sample and where they end relating to  i
             double x2 = i * width / samples.length;
             double y1 = height - samples[i - 1] * height / 1023.0;
             double y2 = height - samples[i] * height / 1023.0;
@@ -532,8 +529,6 @@ public class DoctorGUI {
         saveButton.setOnAction(e -> {
             String name = nameField.getText().trim();
             String surname = surnameField.getText().trim();
-
-            // La fecha se lee del texto escrito (si se escribe a mano, getValue() puede ser null)
             LocalDate birthDate;
             try {
                 birthDate = GUI.readDate(birthPicker);
@@ -585,7 +580,7 @@ public class DoctorGUI {
     }
 
 
-    /** Cierra la sesión y vuelve al login. */
+    /** closes session and returns to login*/
     private void logout() {
         pingThread.stop();
         boolean serverNotified = true;
@@ -603,7 +598,7 @@ public class DoctorGUI {
 
 
 
-    /** scroll si no cabe. */
+    /** scroll if it doenst fit in the same page. */
     private ScrollPane scrollPage(VBox content) {
         content.setMaxWidth(760);
         content.setPadding(new Insets(28, 40, 32, 40));
@@ -622,17 +617,17 @@ public class DoctorGUI {
         scroll.viewportBoundsProperty().addListener((obs, was, now) -> centered.setMinHeight(now.getHeight()));
         return scroll;
     }
-
+/** shows error page with back link */
     private void showErrorPage(Hyperlink backLink, String text) {
         mainFrame.setScreen(scrollPage(new VBox(20, backLink, errorLabel(text))));
     }
-
+/** section title */
     private static Label sectionTitle(String text) {
         Label label = new Label(text);
         GUI.title(label, 20);
         return label;
     }
-
+/** shows empty card with muted text */
     private static VBox emptyCard(String text) {
         Label label = new Label(text);
         GUI.muted(label);
@@ -641,21 +636,21 @@ public class DoctorGUI {
         GUI.card(card);
         return card;
     }
-
+    /** shows error message in red above field */
     private static Label errorLabel(String text) {
         Label label = new Label(text);
         GUI.fieldError(label);
         label.setWrapText(true);
         return label;
     }
-
+/** shows error message above field */
     private static void showFieldError(Label label, String text) {
         label.setText(text);
         label.setVisible(true);
         label.setManaged(true);
     }
 
-    /** Etiqueta encima de un campo. */
+    /** label above field */
     private static VBox labeled(String text, Region control) {
         Label label = new Label(text);
         GUI.fieldLabel(label);
