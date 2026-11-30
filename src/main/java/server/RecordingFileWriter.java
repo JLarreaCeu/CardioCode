@@ -205,6 +205,11 @@ public class RecordingFileWriter implements AutoCloseable {
         return Integer.parseInt(parts[column].trim());
     }
 
+    /**
+     * Removes accents and symbols from the name to use it in the file name
+     * @param text
+     * @return clean name, or unknown if nothing is left
+     */
     private String cleanName(String text) {
         if (text == null) {
             return "unknown";

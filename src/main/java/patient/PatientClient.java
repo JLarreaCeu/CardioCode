@@ -29,6 +29,10 @@ public class PatientClient implements Pings {
         return socket.isConnected();
     }
 
+    /**
+     * Sends PING and waits for OK, if it fails it closes the connection
+     * @throws IOException
+     */
     @Override
     public synchronized void ping() throws IOException {
         try {

@@ -77,6 +77,12 @@ public class AdminConsole implements Runnable {
 
 
 
+    /**
+     * Asks to type the keyword and then CONFIRM, used to open and shut down the server
+     * @param keyword
+     * @return true if both were typed right
+     * @throws IOException
+     */
     public static boolean doubleCheck(String keyword) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
 
@@ -94,6 +100,10 @@ public class AdminConsole implements Runnable {
         return true;
     }
 
+    /**
+     * Creates the account of a doctor with name, surname and password. The email is generated automatically
+     * @throws IOException
+     */
     public void registerDoctor() throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
 
@@ -138,6 +148,9 @@ public class AdminConsole implements Runnable {
         System.out.println("Email: " + email);
     }
 
+    /**
+     * Admin menu: see connected clients, register a doctor or shut down the server
+     */
     @Override
     public void run(){
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in)); //no se cierra, cerraria System.in
@@ -183,6 +196,9 @@ public class AdminConsole implements Runnable {
         }
     }
 
+    /**
+     * Prints the options of the menu
+     */
     private void printMenu() {
         System.out.println();
         System.out.println("ADMIN MENU");
@@ -192,6 +208,13 @@ public class AdminConsole implements Runnable {
         System.out.println("Choose an option:");
     }
 
+    /**
+     * Generates the email name.surname@doctor.com, if it already exists it adds a number
+     * @param name
+     * @param surname
+     * @param userManager
+     * @return the email
+     */
     private String generateDoctorEmail(String name, String surname, UserManager userManager) {
         String base = firstWord(name) + "." + firstWord(surname);
         String email = base + "@doctor.com";
@@ -203,6 +226,11 @@ public class AdminConsole implements Runnable {
         return email;
     }
 
+    /**
+     * First word in lowercase, without accents or symbols
+     * @param text
+     * @return the clean word
+     */
     private String firstWord(String text) {
         String clean = Normalizer.normalize(text.trim().toLowerCase(), Normalizer.Form.NFD);
         clean = clean.replaceAll("\\p{M}", "");
