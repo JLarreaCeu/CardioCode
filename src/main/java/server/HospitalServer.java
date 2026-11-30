@@ -19,6 +19,10 @@ public class HospitalServer {
     private volatile boolean running = true; //volatile me salio investigando es para que todos los hilos vean si el servidor sigue encendido tipo para que los cambios de una var se vean al momento
     private DiscoveryResponder responder;
 
+    /**
+     * Crea la base de datos, la primera vez pide la contraseña del admin y con OPEN + CONFIRM arranca el server
+     * @param args
+     */
     public static void main(String[] args) {
         try {
             new JDBCManager();
@@ -85,6 +89,10 @@ public class HospitalServer {
         System.out.println("Connected clients: " + clients.size());
     }
 
+    /**
+     * Numero de clientes conectados
+     * @return cuantos hay
+     */
     public synchronized int getConnectedClients() {
         return clients.size();
     }
@@ -114,6 +122,10 @@ public class HospitalServer {
         }
     }
 
+    /**
+     * Abre el puerto TCP y el UDP del discovery
+     * @return true si se pudo abrir
+     */
     public boolean open() {
         try {
             serverSocket = new ServerSocket(PORT);

@@ -19,6 +19,10 @@ public class ServerFinder {
     public static final String ANSWER = "CARDIOCODE_SERVER";
     private static final int TIMEOUT = 1500;
 
+    /**
+     * Busca el server en la red local por UDP, manda CARDIOCODE_DISCOVER y espera CARDIOCODE_SERVER
+     * @return la IP del server o null si nadie contesta en 1.5 s
+     */
     public static String findServer() {
         try (DatagramSocket socket = new DatagramSocket()) {
             socket.setBroadcast(true);
@@ -52,6 +56,11 @@ public class ServerFinder {
         }
     }
 
+    /**
+     * Saca a donde mandar la pregunta: localhost, 255.255.255.255 y el broadcast de cada interfaz
+     * @return lista de direcciones
+     * @throws IOException
+     */
     private static List<InetAddress> getTargets() throws IOException {
         List<InetAddress> targets = new ArrayList<>();
         targets.add(InetAddress.getLoopbackAddress());

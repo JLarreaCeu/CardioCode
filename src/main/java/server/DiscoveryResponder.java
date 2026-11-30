@@ -17,6 +17,9 @@ public class DiscoveryResponder implements Runnable {
         socket = new DatagramSocket(ServerFinder.DISCOVERY_PORT);
     }
 
+    /**
+     * Escucha en el puerto UDP y contesta CARDIOCODE_SERVER a quien pregunte por el server
+     */
     @Override
     public void run() {
         byte[] buffer = new byte[100];
@@ -37,6 +40,9 @@ public class DiscoveryResponder implements Runnable {
         }
     }
 
+    /**
+     * Para el responder y cierra el socket UDP
+     */
     public void stop() {
         running = false;
         socket.close();

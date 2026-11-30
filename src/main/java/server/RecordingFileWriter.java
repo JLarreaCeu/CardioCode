@@ -205,6 +205,11 @@ public class RecordingFileWriter implements AutoCloseable {
         return Integer.parseInt(parts[column].trim());
     }
 
+    /**
+     * Quita tildes y simbolos del nombre para ponerlo en el nombre del fichero
+     * @param text
+     * @return nombre limpio o unknown si no queda nada
+     */
     private String cleanName(String text) {
         if (text == null) {
             return "unknown";

@@ -47,6 +47,9 @@ public class ClientHandler implements Runnable {
         this.recordingFile = new RecordingFileWriter();
     }
 
+    /**
+     * Cierra el socket del cliente, lo usa el server cuando se apaga
+     */
     public void closeConnection(){
         try{
             socket.close();
@@ -55,6 +58,10 @@ public class ClientHandler implements Runnable {
         }
     }
 
+    /**
+     * Lee los comandos del cliente y llama al handle de cada uno hasta el LOGOUT o hasta que se desconecte.
+     * Al final cierra la grabacion si habia, quita al cliente de la lista y cierra la conexion
+     */
     @Override
     public void run() {
         try {
@@ -220,6 +227,12 @@ public class ClientHandler implements Runnable {
         return (int) ((seconds + 59) / 60);
     }
 
+    /**
+     * Comprueba que haya login y que el rol sea el que toca, si no manda ERROR + motivo
+     * @param role
+     * @return true si puede hacer la accion
+     * @throws IOException
+     */
     private boolean hasRole(Role role) throws IOException {
         if(loggedUser == null) {
             sendError("You must log in first");
@@ -467,6 +480,10 @@ public class ClientHandler implements Runnable {
         }
     }
 
+    /**
+     * START_RECORDING no recibe nada. Guarda la sesion, crea el fichero y responde OK o ERROR + motivo
+     * @throws IOException
+     */
     private void handleStartRecording() throws IOException {
         if (!hasRole(Role.PATIENT)) {
             return;
@@ -517,6 +534,11 @@ public class ClientHandler implements Runnable {
         }
     }
 
+    /**
+     * SIGNAL_DATA recibe un int[][] con EMG y ECG y lo escribe en el fichero. Responde OK o ERROR + motivo
+     * @throws IOException
+     * @throws ClassNotFoundException
+     */
     private void handleSignalData() throws IOException, ClassNotFoundException {
         Object data = connection.receiveObject();
 
@@ -540,6 +562,10 @@ public class ClientHandler implements Runnable {
         }
     }
 
+    /**
+     * STOP_RECORDING no recibe nada. Cierra la grabacion abierta y responde OK o ERROR + motivo
+     * @throws IOException
+     */
     private void handleStopRecording() throws IOException {
         if (!hasRole(Role.PATIENT)) {
             return;
@@ -552,6 +578,9 @@ public class ClientHandler implements Runnable {
         connection.sendCommand(Commands.OK);
     }
 
+    /**
+     * Si hay una grabacion abierta cierra el fichero y guarda el end_time
+     */
     private void finishRecording() {
         if (!recordingFile.isOpen()) {
             return;
@@ -570,6 +599,12 @@ public class ClientHandler implements Runnable {
         recordingId = null;
     }
 
+    /**
+     * GET_RECORDING_DATA recibe el id de la grabacion (Integer). Responde OK + int[][] con las muestras o ERROR + motivo.
+     * El medico solo puede ver las de sus pacientes
+     * @throws IOException
+     * @throws ClassNotFoundException
+     */
     private void handleGetRecordingData() throws IOException, ClassNotFoundException {
         Object idData = connection.receiveObject();
 

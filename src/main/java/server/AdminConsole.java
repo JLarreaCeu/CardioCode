@@ -77,6 +77,12 @@ public class AdminConsole implements Runnable {
 
 
 
+    /**
+     * Pide escribir la palabra y luego CONFIRM, se usa para abrir y apagar el server
+     * @param keyword
+     * @return true si escribio las dos bien
+     * @throws IOException
+     */
     public static boolean doubleCheck(String keyword) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
 
@@ -94,6 +100,10 @@ public class AdminConsole implements Runnable {
         return true;
     }
 
+    /**
+     * Crea la cuenta de un medico con nombre, apellido y contraseña. El email lo genera solo
+     * @throws IOException
+     */
     public void registerDoctor() throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
 
@@ -138,6 +148,9 @@ public class AdminConsole implements Runnable {
         System.out.println("Email: " + email);
     }
 
+    /**
+     * Menu del admin: ver clientes conectados, registrar medico o apagar el server
+     */
     @Override
     public void run(){
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in)); //no se cierra, cerraria System.in
@@ -183,6 +196,9 @@ public class AdminConsole implements Runnable {
         }
     }
 
+    /**
+     * Imprime las opciones del menu
+     */
     private void printMenu() {
         System.out.println();
         System.out.println("ADMIN MENU");
@@ -192,6 +208,13 @@ public class AdminConsole implements Runnable {
         System.out.println("Choose an option:");
     }
 
+    /**
+     * Genera el email nombre.apellido@doctor.com, si ya existe le pone un numero
+     * @param name
+     * @param surname
+     * @param userManager
+     * @return el email
+     */
     private String generateDoctorEmail(String name, String surname, UserManager userManager) {
         String base = firstWord(name) + "." + firstWord(surname);
         String email = base + "@doctor.com";
@@ -203,6 +226,11 @@ public class AdminConsole implements Runnable {
         return email;
     }
 
+    /**
+     * Primera palabra en minusculas, sin tildes ni simbolos
+     * @param text
+     * @return la palabra limpia
+     */
     private String firstWord(String text) {
         String clean = Normalizer.normalize(text.trim().toLowerCase(), Normalizer.Form.NFD);
         clean = clean.replaceAll("\\p{M}", "");

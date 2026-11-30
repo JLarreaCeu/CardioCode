@@ -100,6 +100,10 @@ public class DoctorClient implements Pings {
         con.close();
     }
 
+    /**
+     * Manda PING y espera OK, si falla cierra la conexion
+     * @throws IOException
+     */
     @Override
     public synchronized void ping() throws IOException {
         try {
