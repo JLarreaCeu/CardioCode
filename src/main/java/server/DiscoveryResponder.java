@@ -18,7 +18,7 @@ public class DiscoveryResponder implements Runnable {
     }
 
     /**
-     * Escucha en el puerto UDP y contesta CARDIOCODE_SERVER a quien pregunte por el server
+     * Listens on the UDP port and answers CARDIOCODE_SERVER to whoever asks for the server
      */
     @Override
     public void run() {
@@ -41,7 +41,7 @@ public class DiscoveryResponder implements Runnable {
     }
 
     /**
-     * Para el responder y cierra el socket UDP
+     * Stops the responder and closes the UDP socket
      */
     public void stop() {
         running = false;

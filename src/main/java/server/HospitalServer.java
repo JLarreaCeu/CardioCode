@@ -20,7 +20,7 @@ public class HospitalServer {
     private DiscoveryResponder responder;
 
     /**
-     * Crea la base de datos, la primera vez pide la contraseña del admin y con OPEN + CONFIRM arranca el server
+     * Creates the database, the first time it asks for the admin password, and with OPEN + CONFIRM it starts the server
      * @param args
      */
     public static void main(String[] args) {
@@ -90,8 +90,8 @@ public class HospitalServer {
     }
 
     /**
-     * Numero de clientes conectados
-     * @return cuantos hay
+     * Number of connected clients
+     * @return how many there are
      */
     public synchronized int getConnectedClients() {
         return clients.size();
@@ -123,8 +123,8 @@ public class HospitalServer {
     }
 
     /**
-     * Abre el puerto TCP y el UDP del discovery
-     * @return true si se pudo abrir
+     * Opens the TCP port and the UDP port of the discovery
+     * @return true if it could be opened
      */
     public boolean open() {
         try {

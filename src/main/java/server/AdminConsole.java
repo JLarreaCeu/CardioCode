@@ -78,9 +78,9 @@ public class AdminConsole implements Runnable {
 
 
     /**
-     * Pide escribir la palabra y luego CONFIRM, se usa para abrir y apagar el server
+     * Asks to type the keyword and then CONFIRM, used to open and shut down the server
      * @param keyword
-     * @return true si escribio las dos bien
+     * @return true if both were typed right
      * @throws IOException
      */
     public static boolean doubleCheck(String keyword) throws IOException {
@@ -101,7 +101,7 @@ public class AdminConsole implements Runnable {
     }
 
     /**
-     * Crea la cuenta de un medico con nombre, apellido y contraseña. El email lo genera solo
+     * Creates the account of a doctor with name, surname and password. The email is generated automatically
      * @throws IOException
      */
     public void registerDoctor() throws IOException {
@@ -149,7 +149,7 @@ public class AdminConsole implements Runnable {
     }
 
     /**
-     * Menu del admin: ver clientes conectados, registrar medico o apagar el server
+     * Admin menu: see connected clients, register a doctor or shut down the server
      */
     @Override
     public void run(){
@@ -197,7 +197,7 @@ public class AdminConsole implements Runnable {
     }
 
     /**
-     * Imprime las opciones del menu
+     * Prints the options of the menu
      */
     private void printMenu() {
         System.out.println();
@@ -209,11 +209,11 @@ public class AdminConsole implements Runnable {
     }
 
     /**
-     * Genera el email nombre.apellido@doctor.com, si ya existe le pone un numero
+     * Generates the email name.surname@doctor.com, if it already exists it adds a number
      * @param name
      * @param surname
      * @param userManager
-     * @return el email
+     * @return the email
      */
     private String generateDoctorEmail(String name, String surname, UserManager userManager) {
         String base = firstWord(name) + "." + firstWord(surname);
@@ -227,9 +227,9 @@ public class AdminConsole implements Runnable {
     }
 
     /**
-     * Primera palabra en minusculas, sin tildes ni simbolos
+     * First word in lowercase, without accents or symbols
      * @param text
-     * @return la palabra limpia
+     * @return the clean word
      */
     private String firstWord(String text) {
         String clean = Normalizer.normalize(text.trim().toLowerCase(), Normalizer.Form.NFD);

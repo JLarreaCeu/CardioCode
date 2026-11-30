@@ -206,9 +206,9 @@ public class RecordingFileWriter implements AutoCloseable {
     }
 
     /**
-     * Quita tildes y simbolos del nombre para ponerlo en el nombre del fichero
+     * Removes accents and symbols from the name to use it in the file name
      * @param text
-     * @return nombre limpio o unknown si no queda nada
+     * @return clean name, or unknown if nothing is left
      */
     private String cleanName(String text) {
         if (text == null) {

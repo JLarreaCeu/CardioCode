@@ -12,8 +12,8 @@ public class Config {
     private static Properties properties;
 
     /**
-     * Lee config.properties una sola vez, si no esta usa los valores por defecto
-     * @return las propiedades
+     * Reads config.properties only once, if it is not there it uses the default values
+     * @return the properties
      */
     private static synchronized Properties load() {
         if (properties == null) {
@@ -28,8 +28,8 @@ public class Config {
     }
 
     /**
-     * IP del server: la de config.properties, si esta vacia la busca por UDP y si no hay nadie usa localhost
-     * @return host del server
+     * IP of the server: the one in config.properties, if it is empty it looks for it with UDP and if nobody answers it uses localhost
+     * @return host of the server
      */
     public static String getServerHost() {
         String host = load().getProperty("server.host");
@@ -44,8 +44,8 @@ public class Config {
     }
 
     /**
-     * Puerto de config.properties, si no hay o esta mal usa el 6767
-     * @return puerto del server
+     * Port from config.properties, if there is none or it is wrong it uses 6767
+     * @return port of the server
      */
     public static int getServerPort() {
         String port = load().getProperty("server.port");

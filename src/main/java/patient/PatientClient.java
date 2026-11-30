@@ -30,7 +30,7 @@ public class PatientClient implements Pings {
     }
 
     /**
-     * Manda PING y espera OK, si falla cierra la conexion
+     * Sends PING and waits for OK, if it fails it closes the connection
      * @throws IOException
      */
     @Override

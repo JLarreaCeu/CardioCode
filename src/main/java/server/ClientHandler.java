@@ -48,7 +48,7 @@ public class ClientHandler implements Runnable {
     }
 
     /**
-     * Cierra el socket del cliente, lo usa el server cuando se apaga
+     * Closes the socket of the client, the server uses it when it shuts down
      */
     public void closeConnection(){
         try{
@@ -59,8 +59,8 @@ public class ClientHandler implements Runnable {
     }
 
     /**
-     * Lee los comandos del cliente y llama al handle de cada uno hasta el LOGOUT o hasta que se desconecte.
-     * Al final cierra la grabacion si habia, quita al cliente de la lista y cierra la conexion
+     * Reads the commands of the client and calls the handle of each one until the LOGOUT or until it disconnects.
+     * At the end it closes the recording if there was one, removes the client from the list and closes the connection
      */
     @Override
     public void run() {
@@ -228,9 +228,9 @@ public class ClientHandler implements Runnable {
     }
 
     /**
-     * Comprueba que haya login y que el rol sea el que toca, si no manda ERROR + motivo
+     * Checks that there is a login and that the role is the right one, if not it sends ERROR + reason
      * @param role
-     * @return true si puede hacer la accion
+     * @return true if it can do the action
      * @throws IOException
      */
     private boolean hasRole(Role role) throws IOException {
@@ -481,7 +481,7 @@ public class ClientHandler implements Runnable {
     }
 
     /**
-     * START_RECORDING no recibe nada. Guarda la sesion, crea el fichero y responde OK o ERROR + motivo
+     * START_RECORDING receives nothing. Saves the session, creates the file and answers OK or ERROR + reason
      * @throws IOException
      */
     private void handleStartRecording() throws IOException {
@@ -535,7 +535,7 @@ public class ClientHandler implements Runnable {
     }
 
     /**
-     * SIGNAL_DATA recibe un int[][] con EMG y ECG y lo escribe en el fichero. Responde OK o ERROR + motivo
+     * SIGNAL_DATA receives an int[][] with EMG and ECG and writes it in the file. Answers OK or ERROR + reason
      * @throws IOException
      * @throws ClassNotFoundException
      */
@@ -563,7 +563,7 @@ public class ClientHandler implements Runnable {
     }
 
     /**
-     * STOP_RECORDING no recibe nada. Cierra la grabacion abierta y responde OK o ERROR + motivo
+     * STOP_RECORDING receives nothing. Closes the open recording and answers OK or ERROR + reason
      * @throws IOException
      */
     private void handleStopRecording() throws IOException {
@@ -579,7 +579,7 @@ public class ClientHandler implements Runnable {
     }
 
     /**
-     * Si hay una grabacion abierta cierra el fichero y guarda el end_time
+     * If there is an open recording it closes the file and saves the end_time
      */
     private void finishRecording() {
         if (!recordingFile.isOpen()) {
@@ -600,8 +600,8 @@ public class ClientHandler implements Runnable {
     }
 
     /**
-     * GET_RECORDING_DATA recibe el id de la grabacion (Integer). Responde OK + int[][] con las muestras o ERROR + motivo.
-     * El medico solo puede ver las de sus pacientes
+     * GET_RECORDING_DATA receives the id of the recording (Integer). Answers OK + int[][] with the samples or ERROR + reason.
+     * The doctor can only see the ones of their patients
      * @throws IOException
      * @throws ClassNotFoundException
      */
