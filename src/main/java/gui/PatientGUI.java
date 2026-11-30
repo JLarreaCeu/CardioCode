@@ -40,7 +40,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Menú del paciente. Se abre desde GUI al hacer login.
+ * patient menu opens from gui at login
  */
 public class PatientGUI {
     static final DateTimeFormatter REPORT_DATE = DateTimeFormatter.ofPattern("EEE d MMM yyyy · HH:mm", Locale.ENGLISH);
@@ -178,7 +178,9 @@ public class PatientGUI {
         GUI.background(page, GUI.FONDO, 0);
         mainFrame.setScreen(page);
     }
-    //falata todo lo del EMG
+ /**
+     * screen to record bitalino
+     */
     private void bitalinoReacording() throws PatientClient.ServerException, IOException {
             Hyperlink backLink = new Hyperlink("< Back to menu");
             GUI.link(backLink);
@@ -203,7 +205,7 @@ public class PatientGUI {
                 String mac = macField.getText().trim();
                 BitalinoRecorder recorder;
                 if (mac.isEmpty()) {
-                    recorder = new BitalinoRecorder();      //  prueba
+                    recorder = new BitalinoRecorder();      //  test
                 } else {
                     recorder = new BitalinoRecorder(mac);   // BITalino
                 }
@@ -245,14 +247,16 @@ public class PatientGUI {
             mainFrame.setScreen(page);
 
     }
+    /**
+     * Dstops ecg recording if it is running
+     */
     private void stopRecording() {
         if (session != null && session.isRunning()) {
             session.stop();
         }
     }
     /**
-     * Se llama cuando termina una grabación de ECG
-     * Abre el informe de síntomas
+     * calls it when the recording is finished, either normally or interrupted. It loads the history and shows the symptom form if needed.
      */
     private void recordingFinished(boolean interrupted) {
         String loadError = loadHistory();
@@ -265,7 +269,7 @@ public class PatientGUI {
         logSymptoms(newRecording.getId(), interrupted);
     }
 
-    /** Dice si ya hay un informe de síntomas de esa grabación. */
+    /** says if it has a symptom report the recording. */
     private boolean hasReport(int recordingId) {
         for (SymptomReport report : reports) {
             if (report.getSessionId() != null && report.getSessionId() == recordingId) {
@@ -275,7 +279,7 @@ public class PatientGUI {
         return false;
     }
 
-    /** Formulario de síntomas de una sesión  */
+    /**symptom report logger */
     private void logSymptoms(Integer sessionId, boolean interrupted) {
         Label formTitle = new Label("How did you feel during the recording?");
         GUI.title(formTitle, 28);
@@ -341,7 +345,8 @@ public class PatientGUI {
         submitButton.setPrefWidth(180);
         submitButton.setMaxWidth(Region.USE_PREF_SIZE);
         submitButton.setOnAction(e -> {
-            // El estado físico y el ánimo son obligatorios
+
+
             if (physicalGroup.getSelectedToggle() == null || moodGroup.getSelectedToggle() == null) {
                 formError.setText("Please tell us how you feel physically and your mood level.");
                 formError.setVisible(true);
@@ -427,7 +432,7 @@ public class PatientGUI {
         mainFrame.setScreen(scroll);
     }
 
-    /** Historial de informes del paciente */
+    /** history of patient reports*/
     private void showReports() {
 
         Hyperlink backLink = new Hyperlink("← Back to menu");
@@ -480,12 +485,11 @@ public class PatientGUI {
         mainFrame.setScreen(scroll);
     }
 
-    /**  fecha, quién lo ha revisado */
+    /** date and review note*/
     private VBox reportCard(SymptomReport report) {
         String doctorText = report.getDoctorComment();
         boolean reviewed = doctorText != null && !doctorText.isBlank();
 
-        // Fecha + etiqueta
         Label date = new Label(report.getDateTime().format(REPORT_DATE));
         GUI.text(date, 15, true, GUI.AZUL_NOCHE);
         Label badge = new Label(reviewed ? "Reviewed by doctor" : "Self-reported");
@@ -553,7 +557,7 @@ public class PatientGUI {
 
 
     /**
-     * Caja con la grabación de ECG a la que pertenece un informe.
+     * box with the recording number, date and duration, and an optional action button.
      */
     static VBox sessionBox(Integer sessionId, List<Recording> recordings, Node action) {
         Recording recording = findRecording(recordings, sessionId);
@@ -578,7 +582,7 @@ public class PatientGUI {
         return box;}
 
     /**
-     * Número de una  grabacion
+     * recording session number
      */
     static String recordingNumber(List<Recording> recordings, Integer id) {
         Recording target = findRecording(recordings, id);
@@ -590,7 +594,7 @@ public class PatientGUI {
             if (recording.getStartTime() != null && recording.getStartTime().isBefore(target.getStartTime())) {
                 number++;}}return "#" + number;}
 
-    /** Busca la grabacion con ese id */
+    /** searchs recording with that ID*/
     static Recording findRecording(List<Recording> recordings, Integer id) {
         if (id == null) {
             return null;
@@ -603,7 +607,7 @@ public class PatientGUI {
         return null;
     }
 
-    /**duracion una grabacion */
+    /**lasting of a recording*/
     static String recordingLength(Recording recording) {
         if (recording == null || recording.getStartTime() == null || recording.getEndTime() == null) {
             return null;}
@@ -630,7 +634,7 @@ public class PatientGUI {
         }
     }
 
-    /** Saca una parte de los comentarios */
+    /** splits part of comment*/
     static String commentPart(String comments, String key) {
         if (comments == null) {
             return null;
@@ -643,7 +647,7 @@ public class PatientGUI {
         return null;
     }
 
-    /** Pregunta del formulario: */
+    /** formulaire questions */
     private static VBox section(String question, String hint, Node control) {
         Label questionLabel = new Label(question);
         GUI.text(questionLabel, 15, true, GUI.AZUL_NOCHE);
@@ -659,7 +663,7 @@ public class PatientGUI {
         return box;
     }
 
-    /** Fila de pastillas en la que solo se puede elegir una. */
+    /**pills to choose*/
     private static FlowPane pills(ToggleGroup group, String... options) {
         FlowPane row = new FlowPane(8, 8);
         for (String option : options) {
@@ -668,7 +672,7 @@ public class PatientGUI {
         return row;
     }
 
-    /** Pastilla seleccionable: lavanda normal, índigo cuando está marcada. */
+    /** sellected pill button */
     private static ToggleButton pill(String text, ToggleGroup group) {
         ToggleButton pill = new ToggleButton(text);
         if (group != null) {
@@ -692,7 +696,7 @@ public class PatientGUI {
         return pill;
     }
 
-    /** Cierra la sesión en el servidor y vuelve al login. */
+    /** closes session and returns to login*/
     private void logout() {
         pingThread.stop();
         boolean serverNotified = true;
@@ -714,7 +718,7 @@ public class PatientGUI {
         message.setManaged(true);
     }
 
-    /** Nombre del paciente*/
+    /**  patient name*/
     private String displayName() {
         if (patient != null && patient.getName() != null && !patient.getName().isBlank()) {
             if (patient.getSurname() != null && !patient.getSurname().isBlank()) {
