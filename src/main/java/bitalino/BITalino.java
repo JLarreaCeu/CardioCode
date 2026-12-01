@@ -11,20 +11,24 @@ import javax.microedition.io.StreamConnection;
 
 public class BITalino {
 
-    //auxiliary variable, array with list of analog inputs to be acquired from the device.
-    private int[] analogChannels = null;
-    //auxiliary vairable, number of bytes expected for a frame sent by the device.
-    private int number_bytes = 0;
-    //Instance of the Bluetooth socket connection established with the BITalino device
-    private StreamConnection hSocket = null;
-    //Instance of the data stream with data coming from BITalino device.
-    private DataInputStream iStream = null;
-    //Instance of the data stream through which data can be sent to the BITalino device.
-    DataOutputStream oStream = null;
+    private int[] analogChannels = null; //auxiliary variable, array with list of analog inputs to be acquired from the device.
+    private int number_bytes = 0;  //auxiliary vairable, number of bytes expected for a frame sent by the device.
+    private StreamConnection hSocket = null; //Bluetooth socket connection with the BITalino device.
+    private DataInputStream iStream = null; //Stream with data that comes from BITalino device.
+    DataOutputStream oStream = null; //Stream used to send commands to BITalino device.
 
+    /**
+     * Creates a BITalino objec that isn't connected yet.
+     */
     public BITalino() {
     }
 
+    /**
+     * Searches close Bluetooth devices.
+     * Waits checking every second, until the Bluetooh requests are done.
+     * @return BITalino devices found.
+     * @throws InterruptedException, used if the thread is interrupted in the wait.
+     */
     public Vector<RemoteDevice> findDevices() throws InterruptedException {
 
         DeviceDiscoverer finder = new DeviceDiscoverer();
@@ -35,11 +39,24 @@ public class BITalino {
         return finder.remoteDevices;
     }
 
+    /**
+     * Connects to the device with default sampling rate of 1000Hz.
+     * @param macAdd, MAC address of the device.
+     * @throws Throwable, if the connection can't be opened, or if there is an error with the sampling rate.
+     */
     public void open(String macAdd) throws Throwable {
         open(macAdd, 1000);
 
     }
 
+    /**
+     * Connects device through Bluetooth and sets sampling rate.
+     * @param macAdd, MAC adress of the device
+     * @param samplingRate, samples per second {1000,100,10,1}
+     * @throws BITalinoException:
+     * - .MACADDRESS_NOT_VALID: if MAC adress does not have 12 characters.
+     * - .SAMPLING_RATE_NOT_DEFINED: if sampling rate can't be sent.
+     */
     public void open(String macAdd, int samplingRate) throws BITalinoException {
         if (macAdd.split(":").length > 1) {
             macAdd = macAdd.replace(":", "");
@@ -81,6 +98,14 @@ public class BITalino {
         }
     }
 
+    /**
+     * Strats acquisition of given analog channels.
+     * @param anChannels, analog channels from 0(a1) to 5(A6) channels.
+     * @throws BITalinoException:
+     * - .ANALOG_CHANNELS_NOT_VALID: If the list is empty, has more than 6 channels or contains a channel that isn't in the range 0-5.
+     * - .BT_DEVICE_NOT_CONNECTED: when the start command isn't sent.
+     * @throws Throwable
+     */
     public void start(int[] anChannels) throws Throwable {
         analogChannels = anChannels;
         if (analogChannels.length > 6 | analogChannels.length == 0) {
@@ -109,6 +134,11 @@ public class BITalino {
         }
     }
 
+    /**
+     * Stops acquisition. Device goes back to resting mode, but the connection stays open.
+     * @throws BITalinoException:
+     * - .BT_DEVICE_NOT_CONNECTED: when the start command isn't sent.
+     */
     public void stop() throws BITalinoException {
         try {
             Write(0);
@@ -117,6 +147,11 @@ public class BITalino {
         }
     }
 
+    /**
+     * Closes Bluetooth connection and its streams.
+     * @throws BITalinoException:
+     * - .BT_DEVICE_NOT_CONNECTED: when there is no connection opened or when it can't be close.
+     */
     public void close() throws BITalinoException {
         try {
             hSocket.close();
@@ -130,6 +165,12 @@ public class BITalino {
         }
     }
 
+    /**
+     * Send a one byte command to the device and waits until the device process it, for one second.
+     * @param data, command
+     * @throws BITalinoException:
+     * - .LOST_COMMUNICATION: when the command isn't sent.
+     */
     public void Write(int data) throws BITalinoException {
         try {
             oStream.write(data);
@@ -140,6 +181,13 @@ public class BITalino {
         }
     }
 
+    /**
+     * Sets the battery threshold: the LED of the device turns on when the value
+     * battery level is below the value.
+     * @param value, threshold between 0 and 63.
+     * @throws BITalinoException:
+     * - .THRESHOLD_NOT_VALID: If the value isn't in the range of 0-63.
+     */
     public void battery(int value) throws BITalinoException {
         int Mode;
         if (value >= 0 && value <= 63) {
@@ -150,6 +198,12 @@ public class BITalino {
         }
     }
 
+    /**
+     * Sets the digital outputs of the device.
+     * @param digitalArray, four values, there is one per digital output. 0 (low), 1(high)
+     * @throws BITalinoException:
+     * - DIGITAL_CHANNELS_NOT_VALID: if the array doesn't have four items, or the values aren't 0-1.
+     */
     public void trigger(int[] digitalArray) throws BITalinoException {
         if (digitalArray.length != 4) {
             throw new BITalinoException(BITalinoErrorTypes.DIGITAL_CHANNELS_NOT_VALID);
@@ -166,6 +220,13 @@ public class BITalino {
         }
     }
 
+    /**
+     * Asks device for its firmware version
+     * It reads the answer byte by byte until end of line.
+     * @return version text sent by the device.
+     * @throws BITalinoException
+     * @throws IOException
+     */
     public String version() throws BITalinoException, IOException {
         try {
             Write(7);
@@ -187,6 +248,14 @@ public class BITalino {
         }
     }
 
+    /**
+     * Decodes one frame received form the device.
+     * @param buffer, the bytes form one frame
+     * @return an array with one decoded frame.
+     * @throws IOException, used for compatibility with the original SDK.
+     * @throws BITalinoException:
+     * - .INCORRECT_DECODE: when the frame can't be decoded.
+     */
     private Frame[] decode(byte[] buffer) throws IOException, BITalinoException {
         try {
             Frame[] frames = new Frame[1];
@@ -241,9 +310,16 @@ public class BITalino {
     {
         throw new BITalinoException(BITalinoErrorTypes.INCORRECT_DECODE);
     }
-}
+    }
 
-public Frame[] read(int nSamples)throws BITalinoException{
+    /**
+     * Reads a number of samples (frames) of the device. It waits until all have arrived.
+     * @param nSamples, number of samples that are read.
+     * @return the frames read.
+     * @throws BITalinoException:
+     * - .LOST_COMMUNICATION: if the data can't be read
+     */
+    public Frame[] read(int nSamples)throws BITalinoException{
         try{
             Frame[]frames=new Frame[nSamples];
             byte[]buffer=new byte[number_bytes];

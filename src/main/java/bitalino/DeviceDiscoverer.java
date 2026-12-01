@@ -3,12 +3,19 @@ package bitalino;
 import javax.bluetooth.*;
 import java.util.Vector;
 
+/**
+ * Searches for BITalino devices that are near, by Bluetooth.
+ */
 public class DeviceDiscoverer implements DiscoveryListener {
-    public Vector<RemoteDevice> remoteDevices=new Vector<RemoteDevice>();
-    DiscoveryAgent discoveryAgent;
-    public String deviceName;
+    public Vector<RemoteDevice> remoteDevices=new Vector<RemoteDevice>(); //BITalino device found.
+    DiscoveryAgent discoveryAgent; // Bluetooth agent that runs the search.
+    public String deviceName; // Name of the device found.
     String inqStatus=null;
 
+    /**
+     * Creates the discoverer and starts a general Bluetooth.
+     * If Bluetooth isn't available the error will show.
+     */
     public DeviceDiscoverer(){
         try{
             LocalDevice localDevice=LocalDevice.getLocalDevice();
@@ -21,6 +28,12 @@ public class DeviceDiscoverer implements DiscoveryListener {
         }
     }
 
+    /**
+     * Called by Bluetooth for each device found.
+     * Device is valid and kept only if it is called "bitalino".
+     * @param remoteDevice, device found
+     * @param cod class of device.
+     */
     public void deviceDiscovered(RemoteDevice remoteDevice, DeviceClass cod){
         try{
             deviceName=remoteDevice.getFriendlyName(false);
@@ -33,6 +46,10 @@ public class DeviceDiscoverer implements DiscoveryListener {
         }
     }
 
+    /**
+     * Called by bluetooth when the search ends.
+     * @param discType, how the search has ended.
+     */
     public void inquiryCompleted(int discType){
         if(discType== DiscoveryListener.INQUIRY_COMPLETED){
             inqStatus="Scan completed.";

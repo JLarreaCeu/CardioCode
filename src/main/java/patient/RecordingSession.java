@@ -2,15 +2,18 @@ package patient;
 
 import java.io.IOException;
 
+/**
+ * One monitoring session, reads EMG and ECG from Bitalino Recorder until it ends,
+ */
 public class RecordingSession implements Runnable{
 
     /**
      * Receives what happens during the recording.
      */
     public interface Listener {
+
         /**
          * Called every time a block of samples is read.
-         *
          * @param samples samples ecg values of the block
          * @throws IOException if block cannot be sent.
          */
@@ -18,29 +21,23 @@ public class RecordingSession implements Runnable{
 
         /**
          * Called once when recording ends.
-         *
          * @param totalSamples number of samples recorded
          * @param error
          */
         void onFinished(int totalSamples, Exception error);
     }
 
-    //Number of samples read each time: 0.1s.
-    private static final int BLOCK_SIZE=BitalinoRecorder.SAMPLING_RATE/10;
+    private static final int BLOCK_SIZE=BitalinoRecorder.SAMPLING_RATE/10; //Number of samples read each time: 0.1s.
 
-    //Recorder used to get ECG
-    private final BitalinoRecorder recorder;
+    private final BitalinoRecorder recorder;//Recorder used to get ECG
 
-    //Maximum duration in seconds
-    private final int durationSeconds;
+    private final int durationSeconds;//Maximum duration in seconds
 
-    //Receives each block and the end of the recording.
-    private final Listener listener;
+    private final Listener listener; //Receives each block and the end of the recording.
 
-
-    private volatile boolean stopRequested=false;
-    private volatile boolean running=false;
-    private volatile int sampleCount=0;
+    private volatile boolean stopRequested=false; //True when stop() is asked.
+    private volatile boolean running=false; //True while session thread is running.
+    private volatile int sampleCount=0; //Number of samples recorded.
 
     /**
      * Creates a recording session. It doesn't start until it is run in a thread
@@ -88,22 +85,42 @@ public class RecordingSession implements Runnable{
         }
     }
 
+    /**
+     * Asks session to stop. Current block is finished and session will end.
+     */
     public void stop(){
         stopRequested=true;
     }
 
+    /**
+     * Tells if session is running
+     * @return true if it is running.
+     */
     public boolean isRunning(){
         return running;
     }
 
+    /**
+     * Return number of samples recorded at the moment.
+     * @return number of samples per channel.
+     */
     public int getSampleCount(){
         return sampleCount;
     }
 
+    /**
+     * Return how long has been recorded at the moment
+     * @return recorded time in seconds.
+     */
     public double getRecorderSeconds(){
         return sampleCount/(double)BitalinoRecorder.SAMPLING_RATE;
     }
 
+    /**
+     * Checks if the maximum duration has been reached.
+     * @param maxSamples, number of samples that correspond to maximum duration.
+     * @return true if enough samples have been recorded.
+     */
     private boolean isDurationReached(long maxSamples){
         if(durationSeconds<=0){
             return false;
@@ -111,7 +128,12 @@ public class RecordingSession implements Runnable{
         return sampleCount>= maxSamples;
     }
 
-
+    /**
+     * Cuts last block so that the recording does not go over the maximum duration.
+     * @param block, block of samples just read.
+     * @param maxSamples, number of samples that correspond to maximum duration.
+     * @return the same block if it fits.
+     */
     private int[][] cutToDuration(int[][]block, long maxSamples){
         if(durationSeconds<=0){
             return block;

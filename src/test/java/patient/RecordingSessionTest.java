@@ -7,9 +7,12 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class RecordingSessionTest {
-    private static final int BLOCKS_BEFORE_CUT=5;
-    private static final int BLOCKS_SIZE= BitalinoRecorder.SAMPLING_RATE/10;
+    private static final int BLOCKS_BEFORE_CUT=5; //Blocks recorded befire simulating disconnection
+    private static final int BLOCKS_SIZE= BitalinoRecorder.SAMPLING_RATE/10; //Samples per block: 0.1s
 
+    /**
+     * BITalino disconnects in the middle of a 30s recording.
+     */
     @Test
     void bitalinoDisconnectsDuringRecording() {
         DisconnectingRecorder recorder = new DisconnectingRecorder();
@@ -30,6 +33,14 @@ public class RecordingSessionTest {
         private int blocks=0;
         private boolean stopped=false;
 
+        /**
+         * Returns a normal block, or throws BITalinoException if five blocks have been delivered.
+         * @param blockSize number of samples to read.
+         * @return a block of simulated samples.
+         * @throws BITalinoException:
+         * - .LOST_COMMUNICATION: simuates disconnection
+         * @throws InterruptedException, if threads is interrupted while waiting.
+         */
         @Override
         public int [][] readBlock(int blockSize)throws BITalinoException,InterruptedException{
             if(blocks== BLOCKS_BEFORE_CUT){
@@ -40,6 +51,10 @@ public class RecordingSessionTest {
             return super.readBlock(blockSize);
         }
 
+        /**
+         * Records that the device was stopped and stops it.
+         * @throws BITalinoException if device can't be stopped
+         */
         @Override
         public void stop()throws BITalinoException{
             stopped=true;
@@ -53,12 +68,18 @@ public class RecordingSessionTest {
         private Exception error;
         private boolean finished=false;
 
+
         @Override
         public void onBlock(int[][]samples){
             receivedSamples= receivedSamples+samples[BitalinoRecorder.ECG_ROW].length;
 
         }
 
+        /**
+         * Stores the result of the recording.
+         * @param totalSamples number of samples recorded
+         * @param error, that ends the recording
+         */
         @Override
         public void onFinished(int totalSamples,Exception error){
             this.totalSamples=totalSamples;

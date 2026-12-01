@@ -12,61 +12,46 @@ import java.util.Random;
  */
 public class BitalinoRecorder {
 
-    //Sampling rate for all recordings, samples per second.
-    public static final int SAMPLING_RATE=1000;
+    public static final int SAMPLING_RATE=1000; //Sampling rate for all recordings, samples per second.
+    private static final int EMG_CHANNEL=0; //analog channel where EMG sensor is connected (0=A1)
+    private static final int ECG_CHANNEL=1; //analog channel where ECG sensor is connected (1=A2)
 
-    //analog channel where ECG snesor is connected (0=A1, 1=A2,..)
-    private static final int EMG_CHANNEL=0;
-    private static final int ECG_CHANNEL=1;
+    public static final int EMG_ROW=0; //Row of the smaples array that holds the EMG
+    public static final int ECG_ROW=1; //Row of the samples array that holds the ECG
 
-    public static final int EMG_ROW=0;
-    public static final int ECG_ROW=1;
-
-    //name of ECG channel as stored in recording (channel field).
-    public static final String EMG_CHANNEL_NAME="A1";
-    public static final String ECG_CHANNEL_NAME="A2";
+    public static final String EMG_CHANNEL_NAME="A1"; //name of EMG channel as stored in recording.
+    public static final String ECG_CHANNEL_NAME="A2"; //name of ECG channel as stored in recording.
 
     //Supply voltage of BITalino, in volts (to convert to mV)
-    private static final double VCC=3.3;
+    private static final double VCC=3.3; //Supply voltage of BITalino, in volts (to convert to mV)
 
-    //Gain of the BITalino ECG sensor (to convert to mV)
-    private static final double EMG_GAIN=1009;
-    private static final double ECG_GAIN=1100;
+    private static final double EMG_GAIN=1009;  //Gain of the BITalino EMG sensor (to convert to mV)
+    private static final double ECG_GAIN=1100;  //Gain of the BITalino ECG sensor (to convert to mV)
 
+    private static final double FAKE_BEAT_LENGTH=0.8; //Duration of one simulated heartbeat in normal rhythm in seconds (75 beats per minute)
 
-    //Duration of one simulated heartbeat in normal rhythm in seconds (75 beats per minute)
-    private static final double FAKE_BEAT_LENGTH=0.8;
+    private static final double AF_MIN_BEAT_LENGTH=0.45; //Shortest simulated hertbeat in AF, in seconds.
+    private static final double AF_MAX_BEAT_LENGTH=1.1; //Longest simulated hertbeat in AF, in seconds.
 
-    //Shortest and longest simulated hertbeat in AF, in seconds.
-    private static final double AF_MIN_BEAT_LENGTH=0.45;
-    private static final double AF_MAX_BEAT_LENGTH=1.1;
+    private static final double FAKE_EMG_PERIOD=4.0; //Period of simulated muscle contraction in seconds
+    private static final double FAKE_EMG_BURST=1.0; //Duration of each simulated muscle contraction in seconds.
 
-    private static final double FAKE_EMG_PERIOD=4.0;
-    private static final double FAKE_EMG_BURST=1.0;
+    private final boolean testMode; //True if the recorder generate a simulted signal instead of using the device
 
-    //True if the recorder generate a simulted signal instead of using the device
-    private final boolean testMode;
+    private final boolean simulateAF; //Treu if the simulated signal is atrial fibrilation instead od a normal rhythm.
 
-    //Treu if the simulated signal is atrial fibrilation instead od a normal rhythm.
-    private final boolean simulateAF;
+    private final String macAdress; //MAC address of the BITalino device. Null in test mode.
 
-    //MAC address of the BITalino device. Null in test mode.
-    private final String macAdress;
+    private BITalino bitalino; //Connection to real devide. Null in tst mode or when not recording.
 
-    //Connection to real devide. Null in tst mode or when not recording.
-    private BITalino bitalino;
+    private long sampleCounter=0;//Number of simulated samples generated so far, used to biuld fake signal
 
-    //Number of simulated samples generated so far, used to biuld fake signal
-    private long sampleCounter=0;
+    private long beatStart=0; //Sample where the current simulated heartbeat started.
 
-    //Sample where the current simulated heartbeat started.
-    private long beatStart=0;
+    private double beatLength=FAKE_BEAT_LENGTH; //Length of simulated heartbeat, in seconds.
 
-    //Length of simulated heartbeat, in seconds.
-    private double beatLength=FAKE_BEAT_LENGTH;
+     private final Random random=new Random();  //Random generator used for noise and irregualr beats in AF
 
-    //Random generator used for noise and irregualr beats in AF
-    private final Random random=new Random();
 
     /**
      * Creates a test recorder in test mode that simulates a normal ECG.
@@ -171,15 +156,26 @@ public class BitalinoRecorder {
         }
     }
 
-
+    /**
+     * Converts a raw ECG value to millivolts with BITalino ECG transfer function.
+     * @param adcValue raw ECG value, beteween 0-1023
+     * @return ECG value in millivolts.
+     */
     public static double ecgToMillivolts(int adcValue){
 
         return(adcValue/1024.0-0.5)*VCC/ECG_GAIN*1000;
     }
+
+    /**
+     * Converts a raw ECG value to millivolts with BITalino EMG transfer function.
+     * @param adcValue raw EMG value, beteween 0-1023
+     * @return EMG value in millivolts.
+     */
     public static double emgToMillivolts(int adcValue){
 
         return(adcValue/1024.0-0.5)*VCC/EMG_GAIN*1000;
     }
+
     /**
      * Generates the next sample of simulated ECG.
      * @return Simuated ECG value, between 0-1023.
@@ -207,6 +203,10 @@ public class BitalinoRecorder {
 
     }
 
+    /**
+     * Generates the next sample of simulated EMG.
+     * @return Simulated ECG value, between 0-1023.
+     */
     private int fakeEmgSample(){
         double seconds=sampleCounter/(double)SAMPLING_RATE;
         boolean contraction=(seconds%FAKE_EMG_PERIOD)<FAKE_EMG_BURST;
