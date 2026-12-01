@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html","k":"18"},{"l":"bitalino"},{"l":"commonInfo"},{"l":"doctor"},{"l":"gui"},{"l":"patient"},{"l":"server"},{"l":"server.db.interfaces"},{"l":"server.db.jdbc"}];updateSearchResults();
