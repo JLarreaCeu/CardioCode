@@ -13,8 +13,14 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Implementation of SymptomManager with JDBC on the SQLite database.
+ * Saves and reads the symptom reports in the symptom_reports table.
+ * Each report is linked to the session it belongs to through session_id
+ */
 public class JDBCSymptomManager implements SymptomManager {
 
+    // Start of every SELECT of reports; each method adds its WHERE
     private static final String SELECT_REPORTS =
             "SELECT id, patient_id, date_time, palpitations, dizziness, shortness_of_breath, "
                     + "chest_pain, fatigue, episode_minutes, comments, doctor_comment, doctor_comment_time, session_id "
@@ -32,7 +38,7 @@ public class JDBCSymptomManager implements SymptomManager {
             throw new IllegalArgumentException("Episode minutes cannot be negative");
         }
         if (report.getDateTime() == null) {
-            report.setDateTime(LocalDateTime.now());   // si el cliente no la puso, la hora de llegada
+            report.setDateTime(LocalDateTime.now());   // if the client did not set it, the arrival time
         }
 
         String sql = "INSERT INTO symptom_reports (patient_id, date_time, palpitations, dizziness, "
@@ -41,7 +47,7 @@ public class JDBCSymptomManager implements SymptomManager {
         try (Connection c = JDBCManager.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setInt(1, report.getPatientId());
-            ps.setString(2, report.getDateTime().toString());   // guarda "2026-11-12T15:08:04"
+            ps.setString(2, report.getDateTime().toString());   // stores "2026-11-12T15:08:04"
             ps.setInt(3, toInt(report.isPalpitations()));
             ps.setInt(4, toInt(report.isDizziness()));
             ps.setInt(5, toInt(report.isShortnessOfBreath()));
@@ -92,7 +98,7 @@ public class JDBCSymptomManager implements SymptomManager {
             ps.setString(1, comment);
             ps.setString(2, LocalDateTime.now().toString());
             ps.setInt(3, reportId);
-            int changed = ps.executeUpdate();   // cuántas filas se han modificado
+            int changed = ps.executeUpdate();   // how many rows were changed
             if (changed == 0) {
                 throw new IllegalArgumentException("Report not found: " + reportId);
             }
@@ -101,7 +107,12 @@ public class JDBCSymptomManager implements SymptomManager {
         }
     }
 
-    /** Convierte la fila actual en un SymptomReport. */
+    /**
+     * Turns the current row of the result into a SymptomReport
+     * @param rs result positioned on a row
+     * @return report with the data of the row
+     * @throws SQLException if a column cannot be read
+     */
     private SymptomReport readReport(ResultSet rs) throws SQLException {
         SymptomReport report = new SymptomReport();
         report.setId(rs.getInt("id"));
@@ -126,7 +137,11 @@ public class JDBCSymptomManager implements SymptomManager {
         return report;
     }
 
-    /** SQLite no tiene booleanos: true se guarda como 1 y false como 0. */
+    /**
+     * SQLite has no booleans: true is stored as 1 and false as 0
+     * @param value value to convert
+     * @return 1 if value is true, 0 otherwise
+     */
     private int toInt(boolean value) {
         if (value) {
             return 1;
@@ -134,6 +149,12 @@ public class JDBCSymptomManager implements SymptomManager {
         return 0;
     }
 
+    /**
+     * Returns the id that SQLite assigned to the last row inserted with this connection
+     * @param c connection used for the INSERT
+     * @return id of the new row, or -1 if it cannot be read
+     * @throws SQLException if the query fails
+     */
     private int lastInsertedId(Connection c) throws SQLException {
         try (Statement st = c.createStatement();
              ResultSet rs = st.executeQuery("SELECT last_insert_rowid()")) {

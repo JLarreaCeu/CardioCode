@@ -9,21 +9,24 @@ import java.security.spec.InvalidKeySpecException;
 import java.util.Arrays;
 
 /**
- * Convierte contraseñas en hashes seguros y las comprueba.
- * Usa PBKDF2 con una sal aleatoria distinta para cada contraseña,
- * así dos usuarios con la misma contraseña tienen hashes distintos.
- * El resultado son 48 bytes: los 16 primeros son la sal y los 32 siguientes el hash.
- * Se guarda tal cual en la columna password (BLOB) de la tabla users.
+ * Turns passwords into secure hashes and checks them.
+ * It uses PBKDF2 (HMAC-SHA256, 100,000 iterations) with a different random salt
+ * for every password, so two users with the same password get different hashes.
+ * The result has 48 bytes: the first 16 are the salt and the next 32 are the hash.
+ * It is stored as it is in the password column (BLOB) of the users table
  */
 public class PasswordHasher {
 
-    private static final String ALGORITHM = "PBKDF2WithHmacSHA256";
-    private static final int SALT_LENGTH = 16;     // bytes
-    private static final int HASH_LENGTH = 256;    // bits (32 bytes)
-    private static final int ITERATIONS = 100_000; // más vueltas = más seguro pero más lento
+    private static final String ALGORITHM = "PBKDF2WithHmacSHA256"; // Key derivation algorithm used to hash the passwords
+    private static final int SALT_LENGTH = 16; // Length of the salt, in bytes
+    private static final int HASH_LENGTH = 256; // Length of the hash, in bits (32 bytes)
+    private static final int ITERATIONS = 100_000; // Number of PBKDF2 iterations: more is more secure but slower
 
     /**
-     * Crea el hash de una contraseña nueva (registro o cambio de contraseña).
+     * Creates the hash of a new password (registration or password change).
+     * A new random salt is generated every time
+     * @param password plain password
+     * @return 48 bytes: 16 bytes of salt followed by 32 bytes of hash
      */
     public static byte[] hash(String password) {
         byte[] salt = new byte[SALT_LENGTH];
@@ -37,7 +40,12 @@ public class PasswordHasher {
     }
 
     /**
-     * Comprueba si una contraseña coincide con el hash guardado (login).
+     * Checks if a password matches the stored hash (login).
+     * The salt is taken from the stored bytes and the comparison takes the same
+     * time whatever the result, so it does not give hints to an attacker
+     * @param password plain password typed by the user
+     * @param stored bytes returned by #hash(String) and saved in the database
+     * @return true if the password is correct; false if it is wrong or any of the arguments is null or invalid
      */
     public static boolean verify(String password, byte[] stored) {
         if (password == null || stored == null || stored.length <= SALT_LENGTH) {
@@ -49,6 +57,13 @@ public class PasswordHasher {
         return MessageDigest.isEqual(expectedHash, actualHash);
     }
 
+    /**
+     * Applies PBKDF2 to a password with the given salt
+     * @param password plain password
+     * @param salt salt of the password
+     * @return 32-byte hash
+     * @throws IllegalStateException if the algorithm is not available in the JVM
+     */
     private static byte[] pbkdf2(String password, byte[] salt) {
         PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, ITERATIONS, HASH_LENGTH);
         try {

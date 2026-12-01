@@ -17,14 +17,12 @@ import java.util.Locale;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Pruebas de RecordingFileWriter: abrir el fichero de una grabación, escribir bloques
- * de muestras (fila 0 = EMG, fila 1 = ECG), cerrarlo y volver a leerlo con readAll.
- *
- * Formato del fichero: líneas de metadatos que empiezan por # (paciente, sesión, hora de inicio,
- * frecuencia, canales, unidades), la cabecera "time_s,EMG_adc,ECG_adc" y una línea por muestra.
- *
- * RecordingFileWriter siempre escribe en la carpeta "recordings/" del directorio de trabajo,
- * así que cada test borra los ficheros que crea al terminar.
+ * Unit tests of RecordingFileWriter: opening the file of a recording, writing blocks
+ * of samples (row 0 = EMG, row 1 = ECG), closing it and reading it again with readAll.
+ * File format: metadata lines that start with # (patient, session, start time,
+ * sampling rate, channels, units), the header "time_s,EMG_adc,ECG_adc" and one line per sample.
+ * RecordingFileWriter always writes in the "recordings/" folder of the working directory,
+ * so every test deletes the files it creates when it finishes
  */
 public class RecordingFileWriterTest {
 
@@ -37,25 +35,47 @@ public class RecordingFileWriterTest {
     @TempDir
     Path tempDir;
 
-    /** Crea un writer y lo apunta para cerrarlo y borrar su fichero al final. */
+    /**
+     * Creates a writer and keeps it so it is closed and its file deleted at the end
+     * @return new writer
+     */
     private RecordingFileWriter newWriter() {
         RecordingFileWriter writer = new RecordingFileWriter();
         writers.add(writer);
         return writer;
     }
 
-    /** Abre un fichero con un nombre único para que no choque con grabaciones reales. */
+    /**
+     * Opens a file at 1000 Hz with a unique name so it does not clash with real recordings
+     * @param writer writer to open
+     * @param name name of the patient used in the file name
+     * @return path of the file created
+     * @throws IOException if the file cannot be created
+     */
     private String open(RecordingFileWriter writer, String name) throws IOException {
         return open(writer, name, RATE);
     }
 
+    /**
+     * Opens a file with a unique name and the given sampling rate
+     * @param writer writer to open
+     * @param name name of the patient used in the file name
+     * @param rate sampling rate in Hz
+     * @return path of the file created
+     * @throws IOException if the file cannot be created
+     */
     private String open(RecordingFileWriter writer, String name, int rate) throws IOException {
         String path = writer.open(1, 1, name, "JUnitTest" + System.nanoTime(), LocalDateTime.now(), rate);
         createdFiles.add(Paths.get(path));
         return path;
     }
 
-    /** Líneas del fichero sin los metadatos (#): la cabecera de columnas y las muestras. */
+    /**
+     * Lines of the file without the metadata (#): the column header and the samples
+     * @param path path of the file
+     * @return header and sample lines
+     * @throws IOException if the file cannot be read
+     */
     private static List<String> dataLines(String path) throws IOException {
         List<String> data = new ArrayList<>();
         for (String line : Files.readAllLines(Paths.get(path), StandardCharsets.UTF_8)) {
@@ -66,6 +86,10 @@ public class RecordingFileWriterTest {
         return data;
     }
 
+    /**
+     * Closes every writer and deletes the files created by the test
+     * @throws IOException if a file cannot be closed or deleted
+     */
     @AfterEach
     void cleanUp() throws IOException {
         for (RecordingFileWriter writer : writers) {
@@ -121,7 +145,7 @@ public class RecordingFileWriterTest {
         createdFiles.add(Paths.get(path));
 
         String fileName = Paths.get(path).getFileName().toString();
-        // Sin tildes, espacios cambiados por guiones y la fecha de inicio de la sesión
+        // No accents, spaces replaced by hyphens, and the start date of the session
         assertTrue(fileName.matches("P7_S42_Maria-Jose_Cuevas-Alonso-\\d+_2026-11-22_19-12-05\\.txt"),
                 "Unexpected file name: " + fileName);
     }
@@ -189,7 +213,7 @@ public class RecordingFileWriterTest {
 
     @Test
     void timeUsesADecimalPointEvenWithASpanishLocale() throws IOException {
-        // En español el decimal es una coma y rompería las columnas del CSV
+        // In Spanish the decimal separator is a comma, which would break the CSV columns
         Locale previous = Locale.getDefault();
         Locale.setDefault(Locale.forLanguageTag("es-ES"));
         try {
@@ -220,7 +244,7 @@ public class RecordingFileWriterTest {
 
     @Test
     void writeBlockIsFlushedBeforeClose() throws IOException {
-        // Si la conexión se corta a mitad de grabación, lo recibido ya tiene que estar en disco
+        // If the connection drops in the middle of a recording, what was received must already be on disk
         RecordingFileWriter writer = newWriter();
         String path = open(writer, "Flush");
 
@@ -341,7 +365,7 @@ public class RecordingFileWriterTest {
 
     @Test
     void readAllUsesTheHeaderToKnowWhichColumnIsEachSignal() throws IOException {
-        // Columnas al revés que lo normal: la cabecera dice que la primera es el ECG
+        // Columns in the opposite order: the header says the first one is the ECG
         Path file = tempDir.resolve("reversed.txt");
         Files.writeString(file, "ECG_adc,EMG_adc\n500,10\n510,20\n");
 

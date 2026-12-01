@@ -12,8 +12,14 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Implementation of RecordingManager with JDBC on the SQLite database,
+ * Saves and reads the recording sessions in the recordings table,
+ * Dates are stored as text in ISO format ("2026-11-22T19:12:05")
+ */
 public class JDBCRecordingManager implements RecordingManager {
 
+    // Start of every SELECT of recordings; each method adds its WHERE
     private static final String SELECT_RECORDINGS =
             "SELECT id, patient_id, start_time, end_time, sampling_rate, channel, units, file_path "
                     + "FROM recordings ";
@@ -39,7 +45,7 @@ public class JDBCRecordingManager implements RecordingManager {
             recording.setStartTime(LocalDateTime.now());
         }
 
-        // end_time no se pone: la grabación acaba de empezar
+        // end_time is not set: the recording has just started
         String sql = "INSERT INTO recordings (patient_id, start_time, sampling_rate, channel, units, file_path) "
                 + "VALUES (?, ?, ?, ?, ?, ?)";
         try (Connection c = JDBCManager.getConnection();
@@ -120,7 +126,13 @@ public class JDBCRecordingManager implements RecordingManager {
         return queryRecordings(SELECT_RECORDINGS + "WHERE patient_id = ? ORDER BY start_time DESC", patientId);
     }
 
-    /** Ejecuta un SELECT de grabaciones con 1 parámetro y convierte cada fila en un Recording. */
+    /**
+     * Runs a SELECT of recordings with 1 parameter and turns each row into a Recording.
+     * If the query fails, the error is printed and an empty list is returned
+     * @param sql query to run
+     * @param param value of the parameter
+     * @return list of recordings found
+     */
     private List<Recording> queryRecordings(String sql, Integer param) {
         List<Recording> recordings = new ArrayList<>();
         try (Connection c = JDBCManager.getConnection();
@@ -137,7 +149,12 @@ public class JDBCRecordingManager implements RecordingManager {
         return recordings;
     }
 
-    /** Convierte la fila actual en un Recording. */
+    /**
+     * Turns the current row of the result into a Recording
+     * @param rs result positioned on a row
+     * @return recording with the data of the row
+     * @throws SQLException if a column cannot be read
+     */
     private Recording readRecording(ResultSet rs) throws SQLException {
         Recording recording = new Recording();
         recording.setId(rs.getInt("id"));
@@ -145,7 +162,7 @@ public class JDBCRecordingManager implements RecordingManager {
         recording.setStartTime(LocalDateTime.parse(rs.getString("start_time")));
 
         String endTime = rs.getString("end_time");
-        if (endTime != null) {   // null si la grabación no terminó (por ejemplo, se cortó)
+        if (endTime != null) {   // null if the recording did not finish (for example, it was interrupted)
             recording.setEndTime(LocalDateTime.parse(endTime));
         }
 
@@ -156,6 +173,12 @@ public class JDBCRecordingManager implements RecordingManager {
         return recording;
     }
 
+    /**
+     * Returns the id that SQLite assigned to the last row inserted with this connection
+     * @param c connection used for the INSERT
+     * @return id of the new row, or -1 if it cannot be read
+     * @throws SQLException if the query fails
+     */
     private int lastInsertedId(Connection c) throws SQLException {
         try (Statement st = c.createStatement();
              ResultSet rs = st.executeQuery("SELECT last_insert_rowid()")) {

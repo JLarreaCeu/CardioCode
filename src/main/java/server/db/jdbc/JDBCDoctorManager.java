@@ -11,8 +11,13 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Implementation of DoctorManager with JDBC on the SQLite database.
+ * Saves and reads the personal data of the doctors in the doctors table
+ */
 public class JDBCDoctorManager implements DoctorManager {
 
+    // Start of every SELECT of doctors; each method adds its WHERE or ORDER BY
     private static final String SELECT_DOCTORS =
             "SELECT id, user_id, name, surname FROM doctors ";
 
@@ -58,7 +63,11 @@ public class JDBCDoctorManager implements DoctorManager {
 
 
 
-    /** Comprueba los datos obligatorios antes de guardar. */
+    /**
+     * Checks the required data before saving: the doctor, the name and the surname
+     * @param doctor doctor to check
+     * @throws IllegalArgumentException if any required data is missing
+     */
     private void validate(Doctor doctor) {
         if (doctor == null) {
             throw new IllegalArgumentException("Doctor is required");
@@ -71,7 +80,13 @@ public class JDBCDoctorManager implements DoctorManager {
         }
     }
 
-    /** Ejecuta un SELECT de médicos con 0 o 1 parámetro y convierte cada fila en un Doctor. */
+    /**
+     * Runs a SELECT of doctors with 0 or 1 parameter and turns each row into a Doctor.
+     * If the query fails, the error is printed and an empty list is returned
+     * @param sql query to run
+     * @param param value of the parameter, or null if the query has none
+     * @return list of doctors found
+     */
     private List<Doctor> queryDoctors(String sql, Object param) {
         List<Doctor> doctors = new ArrayList<>();
         try (Connection c = JDBCManager.getConnection();
@@ -90,7 +105,12 @@ public class JDBCDoctorManager implements DoctorManager {
         return doctors;
     }
 
-    /** Convierte la fila actual en un Doctor. */
+    /**
+     * Turns the current row of the result into a Doctor
+     * @param rs result positioned on a row
+     * @return doctor with the data of the row
+     * @throws SQLException if a column cannot be read
+     */
     private Doctor readDoctor(ResultSet rs) throws SQLException {
         Doctor doctor = new Doctor();
         doctor.setId(rs.getInt("id"));
@@ -100,6 +120,11 @@ public class JDBCDoctorManager implements DoctorManager {
         return doctor;
     }
 
+    /**
+     * Returns the first element of the list
+     * @param doctors list returned by a query
+     * @return the first Doctor, or {null} if the list is empty
+     */
     private Doctor firstOrNull(List<Doctor> doctors) {
         if (doctors.isEmpty()) {
             return null;
@@ -107,6 +132,12 @@ public class JDBCDoctorManager implements DoctorManager {
         return doctors.get(0);
     }
 
+    /**
+     * Returns the id that SQLite assigned to the last row inserted with this connection.
+     * @param c connection used for the INSERT
+     * @return id of the new row, or -1 if it cannot be read
+     * @throws SQLException if the query fails
+     */
     private int lastInsertedId(Connection c) throws SQLException {
         try (Statement st = c.createStatement();
              ResultSet rs = st.executeQuery("SELECT last_insert_rowid()")) {
